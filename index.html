@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en" data-scene="dark" class="is-locked">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Language of Blooms</title>
+    <meta name="description" content="A botanical experience. A deep red rose and a white lily — two different worlds, one beautiful language." />
+    <meta name="theme-color" content="#190912" />
+    <!-- Link previews. Set VITE_SITE_URL in .env to the deployed origin so the image URL is absolute. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="The Language of Blooms" />
+    <meta property="og:description" content="A cinematic botanical experience: a deep red rose and a white lily. Two different worlds, one beautiful language." />
+    <meta property="og:image" content="%VITE_SITE_URL%/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A red rose and a white lily rising from still water beneath the title The Language of Blooms." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="The Language of Blooms" />
+    <meta name="twitter:description" content="A cinematic botanical experience by BR Labs." />
+    <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.jpg" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <!-- Loading veil: holds the page until the film is fully seekable -->
+    <div class="loader" data-loader>
+      <div class="eyebrow loader__eyebrow">
+        <span class="eyebrow__rule" aria-hidden="true"></span>
+        <p class="eyebrow__text">A botanical experience</p>
+      </div>
+      <div
+        class="loader__bar"
+        role="progressbar"
+        aria-label="Loading the film"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <span class="loader__fill" data-loader-fill></span>
+      </div>
+      <p class="loader__count" aria-hidden="true"><span data-loader-count>000</span></p>
+    </div>
+
+    <a class="skip-link" href="#finale">Skip the film</a>
+
+    <header class="nav">
+      <a class="nav__brand" href="#top" data-goto="top">The Language of Blooms</a>
+      <nav aria-label="Chapters">
+        <ul class="nav__links">
+          <li><a href="#connection" data-goto="connection">The Story</a></li>
+          <li><a href="#rose" data-goto="rose">Rose</a></li>
+          <li><a href="#lily" data-goto="lily">Lily</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="progress" data-progress aria-hidden="true"><span class="progress__fill"></span></div>
+
+    <div class="cursor" data-cursor aria-hidden="true">
+      <span class="cursor__ring"></span>
+      <span class="cursor__dot"></span>
+    </div>
+
+    <main>
+      <section class="story" id="top" aria-label="The film" data-story>
+        <div class="stage" data-stage>
+          <div class="stage__media">
+            <img
+              class="stage__still stage__still--rose"
+              src="/media/poster-rose.webp"
+              width="1920"
+              height="1080"
+              alt="A deep red rose, wet with dew, in a dark garden."
+              fetchpriority="high"
+            />
+            <img
+              class="stage__still stage__still--garden"
+              src="/media/poster-garden.webp"
+              width="1920"
+              height="1080"
+              alt=""
+              fetchpriority="low"
+            />
+            <video
+              class="stage__video"
+              muted
+              playsinline
+              preload="none"
+              disablepictureinpicture
+              disableremoteplayback
+              aria-hidden="true"
+              tabindex="-1"
+            ></video>
+            <!-- WebGPU finish drawn over the video when the browser supports it -->
+            <canvas class="stage__gpu" aria-hidden="true"></canvas>
+          </div>
+          <div class="stage__shade stage__shade--dark" aria-hidden="true"></div>
+          <div class="stage__shade stage__shade--light" aria-hidden="true"></div>
+          <div class="stage__fade" data-stage-fade aria-hidden="true"></div>
+
+          <div class="stage__ui">
+            <div class="hero scrim" data-hero>
+              <div class="eyebrow">
+                <span class="eyebrow__rule" aria-hidden="true"></span>
+                <p class="eyebrow__text">A botanical experience</p>
+              </div>
+              <h1 class="hero__title" tabindex="-1">
+                <span class="hero__line">The Language</span>
+                <span class="hero__line">of Blooms</span>
+              </h1>
+              <p class="hero__tagline">Two different worlds.<br />One beautiful language.</p>
+            </div>
+
+            <!-- data-in / data-out: the film seconds during which each chapter is on screen -->
+            <article
+              class="chapter chapter--rose"
+              id="rose"
+              data-chapter
+              data-in="0.8"
+              data-out="2.9"
+              data-tone="dark"
+              aria-labelledby="rose-title"
+            >
+              <div class="chapter__inner scrim">
+                <div class="eyebrow">
+                  <span class="eyebrow__rule" aria-hidden="true"></span>
+                  <p class="eyebrow__text">Chapter 01 — The Rose</p>
+                </div>
+                <h2 class="chapter__title" id="rose-title">Some feelings bloom with <em>fire.</em></h2>
+                <p class="chapter__body">
+                  Deep, passionate and impossible to ignore. The rose carries a language of its own.
+                </p>
+              </div>
+            </article>
+
+            <article
+              class="chapter chapter--connection"
+              id="connection"
+              data-chapter
+              data-in="3.2"
+              data-out="5.3"
+              data-tone="dark"
+              data-tone-shift="3.45"
+              aria-labelledby="connection-title"
+            >
+              <div class="chapter__inner scrim">
+                <div class="eyebrow">
+                  <span class="eyebrow__rule" aria-hidden="true"></span>
+                  <p class="eyebrow__text">Chapter 02 — The Connection</p>
+                </div>
+                <h2 class="chapter__title" id="connection-title">
+                  Every world has a way of <em>finding another.</em>
+                </h2>
+                <p class="chapter__body">
+                  Sometimes, the most beautiful connections begin with the smallest moments.
+                </p>
+              </div>
+            </article>
+
+            <article
+              class="chapter chapter--lily"
+              id="lily"
+              data-chapter
+              data-in="5.55"
+              data-out="7"
+              data-tone="light"
+              aria-labelledby="lily-title"
+            >
+              <div class="chapter__inner scrim">
+                <div class="eyebrow">
+                  <span class="eyebrow__rule" aria-hidden="true"></span>
+                  <p class="eyebrow__text">Chapter 03 — The Lily</p>
+                </div>
+                <h2 class="chapter__title" id="lily-title">Some things bloom in <em>silence.</em></h2>
+                <p class="chapter__body">
+                  Soft, graceful and effortlessly beautiful. The lily speaks without needing to say a word.
+                </p>
+              </div>
+            </article>
+
+            <article
+              class="chapter chapter--together"
+              id="together"
+              data-chapter
+              data-in="7.05"
+              data-out="8.55"
+              data-tone="light"
+              aria-labelledby="together-title"
+            >
+              <div class="chapter__inner scrim">
+                <div class="eyebrow">
+                  <span class="eyebrow__rule" aria-hidden="true"></span>
+                  <p class="eyebrow__text">Chapter 04 — Together</p>
+                </div>
+                <h2 class="chapter__title" id="together-title">
+                  <span class="chapter__sentence">Different in every way.</span>
+                  <em class="chapter__sentence">Beautiful together.</em>
+                </h2>
+                <p class="chapter__body">Perhaps beauty was never about being the same.</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="scroll-cue" data-scroll-cue aria-hidden="true">
+            <div class="scroll-cue__inner">
+              <span class="scroll-cue__text">Scroll to discover</span>
+              <span class="scroll-cue__line"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="finale" id="finale" tabindex="-1" aria-labelledby="finale-title" data-finale>
+        <div class="finale__body">
+          <span class="finale__rule" aria-hidden="true"></span>
+          <h2 class="finale__title" id="finale-title">The Language of Blooms</h2>
+          <p class="finale__line">Where two different worlds find a way to speak the same language.</p>
+          <button class="restart" type="button" data-restart>
+            <span class="restart__ring" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                <path d="M12 18.5V5.5M6.5 11 12 5.5 17.5 11" />
+              </svg>
+            </span>
+            <span class="restart__text">Explore again</span>
+          </button>
+        </div>
+        <footer class="footer">
+          <p class="footer__label">A botanical experience</p>
+          <p class="footer__note">Made with love and imagination.</p>
+          <p class="footer__credit">
+            Made by <a href="https://brlabs.in" target="_blank" rel="noopener">BR Labs</a>
+          </p>
+        </footer>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
