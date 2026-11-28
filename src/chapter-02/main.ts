@@ -26,17 +26,17 @@ bootFilmPage({
   fx: {
     // rain reaches the bulb and its roots ignite: the fuse starts at the bulb's skin (the hole keeps the bulb itself from glowing)
     roots: { origin: [0.5, 0.6], window: [3.85, 4.05, 4.75, 4.95], fuse: [3.9, 4.7], reach: [0.17, 0.8], ground: 0.3, hole: 0.17 },
-    // focus pulls hide the push through the mist, the cut underground and the rise into the forest
+    // brief focus pulls hide the push through the mist, the cut underground and the rise into the forest
     cuts: [
-      [0.8, 1.1, 1.45],
-      [2.4, 2.62, 2.85],
-      [4.82, 4.95, 5.1],
+      [0.9, 1.1, 1.3],
+      [2.5, 2.62, 2.75],
+      [4.87, 4.95, 5.03],
     ],
-    // focus closes on the bud as it opens, then holds the full lily against the softened arches
+    // focus closes gently on the bud as it opens, then holds the lily against slightly softened arches
     focus: [
       [6.2, [0.5, 0.26, 0.3, 0]],
-      [6.8, [0.5, 0.3, 0.34, 0.4]],
-      [7.6, [0.5, 0.42, 0.42, 0.5]],
+      [6.8, [0.5, 0.3, 0.34, 0.2]],
+      [7.6, [0.5, 0.42, 0.42, 0.28]],
     ],
     // shafts from the sun beyond the upper-right canopy; once the lily fills the frame only the top edge emits
     rays: {
