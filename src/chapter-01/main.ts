@@ -21,7 +21,17 @@ bootFilmPage({
   ],
   // the dark valley warms into the sunlit rose garden as the camera rises at 8s
   light: [7.3, 8.2],
-  lightFrom: 7.85,
+  lightScenes: [[7.85, Infinity]],
   // keep scrolling for 2.5s of story on the last frame, for the closing composition
   tail: 2.5,
+  fx: {
+    // the shell strikes the valley at 4.0s (frame 96); a ring outruns the film's own gold ripples
+    shock: { t: 4.0, at: [0.5, 0.67], strength: 1 },
+    // light runs out along the gold roots from beneath the shell, then fades as the roses take the frame
+    roots: { origin: [0.5, 0.6], window: [4.85, 5.2, 7.4, 7.9], fuse: [4.9, 6.2], reach: [0, 0.9], ground: 0.58, hole: 0.03 },
+    // a focus breath as the camera rises from the roots to the garden
+    cuts: [[7.7, 7.95, 8.3]],
+    // soft shafts from the bright sky over the garden
+    rays: { keys: [[7.8, [0.55, -0.15, 0, 0.25]], [8.6, [0.55, -0.15, 0.4, 0.25]]], threshold: 0.72, tint: [1, 0.86, 0.68], motes: 0 },
+  },
 });

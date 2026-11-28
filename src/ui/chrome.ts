@@ -4,11 +4,14 @@ import { LIGHT_FROM, type Story } from '../story/story';
 /** Seconds after a chapter starts at which its text is fully revealed; nav jumps land here. */
 const SETTLED = 0.75;
 
+/** Story seconds [from, to) during which the film behind the nav is bright, so the nav wears dark ink. */
+export type LightScenes = readonly (readonly [number, number])[];
+
 /**
  * Wires the fixed chrome to the story: nav jumps, the active chapter, the light/dark scene
  * the nav adapts to, and the progress rail. Returns the per-scroll update.
  */
-export function bindChrome(story: Story, scrollTo: ScrollTo, lightFrom = LIGHT_FROM) {
+export function bindChrome(story: Story, scrollTo: ScrollTo, lightScenes: LightScenes = [[LIGHT_FROM, Infinity]]) {
   const root = document.documentElement;
   const rail = document.querySelector<HTMLElement>('[data-progress]')!;
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-goto]')].map((link) => ({
@@ -33,7 +36,7 @@ export function bindChrome(story: Story, scrollTo: ScrollTo, lightFrom = LIGHT_F
   /** progress: 0–1 through the whole story timeline. */
   return (progress: number) => {
     const seconds = progress * story.length;
-    const scene = seconds < lightFrom ? 'dark' : 'light';
+    const scene = lightScenes.some(([from, to]) => seconds >= from && seconds < to) ? 'light' : 'dark';
     if (root.dataset.scene !== scene) root.dataset.scene = scene;
     rail.style.setProperty('--p', progress.toFixed(4));
     for (const { link, chapter } of links) {

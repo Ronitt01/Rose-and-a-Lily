@@ -2,7 +2,7 @@ import { defineConfig, type Connect, type Plugin } from 'vite';
 import { wgslVitePlugin } from '@vgpu/wgsl/loader-vite';
 
 /** Pages built as <name>/index.html; served at /<name>, as Vercel's cleanUrls does in production. */
-const PAGES = ['chapter-01'];
+const PAGES = ['chapter-01', 'chapter-02'];
 
 // dev and `vite preview` only: let /chapter-01 (no trailing slash) load chapter-01/index.html
 const cleanUrls: Connect.NextHandleFunction = (req, _res, next) => {

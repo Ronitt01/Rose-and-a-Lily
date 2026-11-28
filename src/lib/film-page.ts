@@ -7,8 +7,9 @@ import { createVideoScrubber, type VideoScrubber } from './video-scrubber';
 import { createFraming, type SubjectPath } from './framing';
 import { createStory, FILM_SECONDS, type Story } from '../story/story';
 import { createLoadProgress, revealHero } from '../story/intro';
-import { bindChrome } from '../ui/chrome';
-import type { FilmRenderer } from '../gpu/renderer';
+import { bindChrome, type LightScenes } from '../ui/chrome';
+import type { FadeSpan, FilmRenderer } from '../gpu/renderer';
+import type { FilmFx } from '../gpu/beats';
 
 export interface FilmPageOptions {
   /**
@@ -23,9 +24,11 @@ export interface FilmPageOptions {
   /** Film seconds over which the WebGPU grade turns from the dark world to the warm, light one. */
   light: readonly [number, number];
   /** Film seconds over which the film shows water that answers the cursor. */
-  water?: readonly [number, number];
-  /** Story second at which the fixed nav switches to dark ink for a bright scene. */
-  lightFrom?: number;
+  water?: FadeSpan;
+  /** Chapter story beats drawn by WebGPU (shockwave, roots, lens, light shafts, dewdrop); omit on the homepage. */
+  fx?: FilmFx;
+  /** Story seconds during which the fixed nav wears dark ink over a bright scene. */
+  lightScenes?: LightScenes;
   /** Seconds the story keeps scrolling after the film ends, holding its last frame. */
   tail?: number;
   /** Page-specific wiring, run once the story exists. */
@@ -39,7 +42,7 @@ history.scrollRestoration = 'manual';
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 
 /** Boots a scroll-scrubbed film page: loader, film, story timeline, chrome, WebGPU finish, cursor. */
-export async function bootFilmPage({ film, subject, light, water, lightFrom, tail, setup }: FilmPageOptions) {
+export async function bootFilmPage({ film, subject, light, water, fx, lightScenes, tail, setup }: FilmPageOptions) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const compact = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
@@ -66,7 +69,7 @@ export async function bootFilmPage({ film, subject, light, water, lightFrom, tai
       updateChrome?.(scrolled);
     },
   });
-  updateChrome = bindChrome(story, scroll.scrollTo, lightFrom);
+  updateChrome = bindChrome(story, scroll.scrollTo, lightScenes);
   updateChrome(story.trigger.progress);
   setup?.({ story, scroll, reduced });
 
@@ -92,6 +95,7 @@ export async function bootFilmPage({ film, subject, light, water, lightFrom, tai
         compact,
         light,
         water,
+        fx,
         onFailure: (error) => {
           console.warn('[blooms] WebGPU effects stopped; showing the plain film.', error);
           gpuFilm = undefined;

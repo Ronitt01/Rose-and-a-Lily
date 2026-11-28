@@ -41,6 +41,17 @@
     width: min(26rem, 29vw);
   }
 
+  .moment--high-right {
+    top: 16svh;
+    right: var(--gutter);
+    width: min(28rem, 30vw);
+    text-align: right;
+  }
+
+  .moment--high-right .eyebrow {
+    justify-content: flex-end;
+  }
+
   .moment--high-centre {
     top: 12svh;
     left: 50%;
@@ -163,6 +174,21 @@
   opacity: 0.78;
 }
 
+a.next {
+  padding-block: var(--s-2);
+}
+
+.next__arrow {
+  display: inline-block;
+  font-style: normal;
+  transition: translate var(--dur-ui) var(--ease-out);
+}
+
+a.next:hover .next__arrow,
+a.next:focus-visible .next__arrow {
+  translate: 0.35em 0;
+}
+
 .return {
   position: relative;
   padding-block: var(--s-3);
@@ -225,4 +251,25 @@
   .next {
     text-align: center;
   }
+}
+
+/* the dewdrop loupe (WebGPU) replaces the cursor while it is formed */
+.is-loupe [data-cursor] {
+  opacity: 0;
+}
+
+/* a deeper shade for a title that opens over a bright, busy frame */
+.hero--deep {
+  --scrim: rgba(25, 9, 18, 0.72);
+}
+
+/* an ending over a bright frame (the white lily): a deeper, tighter shade with a solid core,
+   so the eyebrow and the links at the block's edges sit in full shade too */
+.chapter.ending--bright {
+  --scrim: rgba(25, 9, 18, 0.84);
+}
+
+.ending--bright .chapter__inner::before {
+  inset: -28% -34%;
+  background: radial-gradient(closest-side, var(--scrim) 55%, transparent);
 }
