@@ -49,6 +49,7 @@
           <li><a href="#connection" data-goto="connection">The Story</a></li>
           <li><a href="#rose" data-goto="rose">Rose</a></li>
           <li><a href="#lily" data-goto="lily">Lily</a></li>
+          <li class="nav__chapter-link"><a href="/chapter-01">Chapter 01</a></li>
         </ul>
       </nav>
     </header>
@@ -214,14 +215,24 @@
           <span class="finale__rule" aria-hidden="true"></span>
           <h2 class="finale__title" id="finale-title">The Language of Blooms</h2>
           <p class="finale__line">Where two different worlds find a way to speak the same language.</p>
-          <button class="restart" type="button" data-restart>
-            <span class="restart__ring" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
-                <path d="M12 18.5V5.5M6.5 11 12 5.5 17.5 11" />
-              </svg>
-            </span>
-            <span class="restart__text">Explore again</span>
-          </button>
+          <div class="finale__actions">
+            <button class="restart" type="button" data-restart>
+              <span class="restart__ring" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                  <path d="M12 18.5V5.5M6.5 11 12 5.5 17.5 11" />
+                </svg>
+              </span>
+              <span class="restart__text">Explore again</span>
+            </button>
+            <a class="restart" href="/chapter-01">
+              <span class="restart__ring" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                  <path d="M5.5 12h13M13 6.5l5.5 5.5-5.5 5.5" />
+                </svg>
+              </span>
+              <span class="restart__text">Where it began<span class="restart__sub">Chapter 01 · The Birth of a Rose</span></span>
+            </a>
+          </div>
         </div>
         <footer class="footer">
           <p class="footer__label">A botanical experience</p>

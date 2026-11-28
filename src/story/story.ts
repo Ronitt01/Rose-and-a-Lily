@@ -12,20 +12,26 @@ export interface Chapter {
   el: HTMLElement;
   /** Film seconds during which the chapter is on screen (from its data-in / data-out). */
   in: number;
-  out: number;
+  /** null: the chapter stays on screen until the end of the story (a closing composition). */
+  out: number | null;
 }
 
 export interface Story {
   chapters: Chapter[];
   trigger: ScrollTrigger;
-  /** Page scroll position at which the film reaches `seconds`. */
+  /** Seconds of story timeline: the film plus any closing hold on its last frame. */
+  length: number;
+  /** Page scroll position at which the story timeline reaches `seconds`. */
   yAt(seconds: number): number;
 }
 
 interface StoryOptions {
   section: HTMLElement;
   reduced: boolean;
-  onProgress(progress: number): void;
+  /** Seconds the story keeps scrolling after the film ends, holding its last frame. */
+  tail?: number;
+  /** filmProgress (0–1) drives the video; scrollProgress (0–1) covers the whole story including the tail. */
+  onProgress(filmProgress: number, scrollProgress: number): void;
 }
 
 export const splitChars = (el: Element) =>
@@ -38,12 +44,13 @@ function tone(name: 'dark' | 'light') {
   return { '--ink': read('ink'), '--ink-soft': read('soft'), '--accent': read('accent'), '--scrim': read('scrim') };
 }
 
-function addChapter(tl: gsap.core.Timeline, { el, in: tIn, out: tOut }: Chapter, reduced: boolean) {
+function addChapter(tl: gsap.core.Timeline, { el, in: tIn, out }: Chapter, reduced: boolean, end: number) {
+  const tOut = out ?? end;
   const inner = el.querySelector('.chapter__inner')!;
   tl.fromTo(inner, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, tIn);
 
   if (reduced) {
-    tl.to(inner, { autoAlpha: 0, duration: 0.3 }, tOut - 0.3);
+    if (out !== null) tl.to(inner, { autoAlpha: 0, duration: 0.3 }, tOut - 0.3);
     return;
   }
 
@@ -55,20 +62,24 @@ function addChapter(tl: gsap.core.Timeline, { el, in: tIn, out: tOut }: Chapter,
   // a staggered fromTo only pre-renders its first target, so hide every character up front
   gsap.set(chars, { yPercent: 118, rotate: 5 });
 
-  tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: 'power2.out' }, tIn)
-    .fromTo(label, { autoAlpha: 0, x: -10 }, { autoAlpha: 1, x: 0, duration: 0.35, ease: 'power2.out' }, tIn + 0.06)
-    .to(chars, { yPercent: 0, rotate: 0, duration: 0.4, ease: 'power3.out', stagger: 0.009 }, tIn + 0.12)
-    .fromTo(body, { autoAlpha: 0, y: 14, filter: 'blur(6px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.38, ease: 'power2.out' }, tIn + 0.38)
-    // slow parallax drift for the whole time the chapter is on screen
-    .fromTo(el, { y: drift }, { y: () => -drift(), duration: tOut - tIn }, tIn)
-    .to(inner, { autoAlpha: 0, y: -12, filter: 'blur(8px)', duration: 0.38, ease: 'power1.in' }, tOut - 0.38);
+  // the eyebrow label and body copy are optional; a moment can be a single line
+  if (rule && label) {
+    tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: 'power2.out' }, tIn)
+      .fromTo(label, { autoAlpha: 0, x: -10 }, { autoAlpha: 1, x: 0, duration: 0.35, ease: 'power2.out' }, tIn + 0.06);
+  }
+  tl.to(chars, { yPercent: 0, rotate: 0, duration: 0.4, ease: 'power3.out', stagger: 0.009 }, tIn + 0.12);
+  if (body) tl.fromTo(body, { autoAlpha: 0, y: 14, filter: 'blur(6px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.38, ease: 'power2.out' }, tIn + 0.38);
+  // slow parallax drift for the whole time the chapter is on screen
+  tl.fromTo(el, { y: drift }, { y: () => -drift(), duration: tOut - tIn }, tIn);
+  if (out !== null) tl.to(inner, { autoAlpha: 0, y: -12, filter: 'blur(8px)', duration: 0.38, ease: 'power1.in' }, tOut - 0.38);
 }
 
 /**
  * Builds the one scroll-scrubbed timeline that runs the whole film: hero exit, every chapter's
  * entrance and exit, and the hand-off to the finale. Chapter timings come from the markup.
  */
-export function createStory({ section, reduced, onProgress }: StoryOptions): Story {
+export function createStory({ section, reduced, tail = 0, onProgress }: StoryOptions): Story {
+  const length = FILM_SECONDS + tail;
   const hero = section.querySelector('[data-hero]');
   const cue = section.querySelector('[data-scroll-cue]');
   const fade = section.querySelector('[data-stage-fade]');
@@ -76,11 +87,11 @@ export function createStory({ section, reduced, onProgress }: StoryOptions): Sto
     id: el.id,
     el,
     in: Number(el.dataset.in),
-    out: Number(el.dataset.out),
+    out: el.dataset.out ? Number(el.dataset.out) : null,
   }));
 
   const tl = gsap.timeline({ defaults: { ease: 'none' } });
-  tl.set({}, {}, FILM_SECONDS); // pad the timeline to the full length of the film
+  tl.set({}, {}, length); // pad the timeline to the full length of the film (plus any hold)
 
   tl.to(cue, { autoAlpha: 0, duration: 0.25 }, 0.02).to(
     hero,
@@ -91,13 +102,13 @@ export function createStory({ section, reduced, onProgress }: StoryOptions): Sto
   );
 
   for (const chapter of chapters) {
-    addChapter(tl, chapter, reduced);
+    addChapter(tl, chapter, reduced, length);
     const shiftAt = chapter.el.dataset.toneShift;
     // a chapter that spans both worlds changes its ink as the film's light changes
     if (shiftAt) tl.fromTo(chapter.el, tone('dark'), { ...tone('light'), duration: 0.45 }, Number(shiftAt));
   }
 
-  tl.fromTo(fade, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7 }, FILM_SECONDS - 0.7);
+  if (fade) tl.fromTo(fade, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7 }, FILM_SECONDS - 0.7);
 
   const trigger = ScrollTrigger.create({
     trigger: section,
@@ -106,13 +117,17 @@ export function createStory({ section, reduced, onProgress }: StoryOptions): Sto
     animation: tl,
     scrub: true,
     invalidateOnRefresh: true,
-    onUpdate: (self) => onProgress(self.progress),
+    onUpdate: (self) => report(self.progress),
   });
-  onProgress(trigger.progress);
+  function report(scroll: number) {
+    onProgress(Math.min(1, (scroll * length) / FILM_SECONDS), scroll);
+  }
+  report(trigger.progress);
 
   return {
     chapters,
     trigger,
-    yAt: (seconds) => trigger.start + (seconds / FILM_SECONDS) * (trigger.end - trigger.start),
+    length,
+    yAt: (seconds) => trigger.start + (seconds / length) * (trigger.end - trigger.start),
   };
 }

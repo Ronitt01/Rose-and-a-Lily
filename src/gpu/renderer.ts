@@ -3,10 +3,6 @@ import { gsap } from 'gsap';
 import filmShader from './film.wgsl';
 import rippleShader from './ripple.wgsl';
 
-/** Film seconds over which the dark rose garden turns into the ivory lily world. */
-const LIGHT_SPAN = [3.3, 3.9] as const;
-/** Film seconds over which the pond appears and starts answering the cursor. */
-const WATER_SPAN = [4.85, 5.3] as const;
 /** Width of the ripple simulation grid; height follows the screen's aspect. */
 const SIM_WIDTH = 320;
 
@@ -21,6 +17,10 @@ interface Options {
   compact: boolean;
   /** Called once if the GPU fails mid-flight, so the page can fall back to the plain video. */
   onFailure(error: unknown): void;
+  /** Film seconds over which the grade turns from the dark world to the warm, light one. */
+  light: readonly [number, number];
+  /** Film seconds over which water appears and starts answering the cursor; omit for a film without water. */
+  water?: readonly [number, number];
 }
 
 /**
@@ -28,7 +28,7 @@ interface Options {
  * copied to a texture once per seek, then finished every display frame with sharpening, glow,
  * grade, grain and cursor ripples on the pond.
  */
-export async function createFilmRenderer(canvas: HTMLCanvasElement, video: HTMLVideoElement, { compact, onFailure }: Options): Promise<FilmRenderer> {
+export async function createFilmRenderer(canvas: HTMLCanvasElement, video: HTMLVideoElement, { compact, onFailure, light: LIGHT_SPAN, water: WATER_SPAN }: Options): Promise<FilmRenderer> {
   const gpu = await init();
   const output = surface(gpu, canvas, { dpr: [1, compact ? 1.25 : 1.5] });
   const linear = sampler(gpu, { minFilter: 'linear', magFilter: 'linear', addressModeU: 'clamp-to-edge', addressModeV: 'clamp-to-edge' });
@@ -93,7 +93,7 @@ export async function createFilmRenderer(canvas: HTMLCanvasElement, video: HTMLV
       }
       const now = time.time;
       const light = gsap.utils.clamp(0, 1, (seconds - LIGHT_SPAN[0]) / (LIGHT_SPAN[1] - LIGHT_SPAN[0]));
-      const water = gsap.utils.clamp(0, 1, (seconds - WATER_SPAN[0]) / (WATER_SPAN[1] - WATER_SPAN[0]));
+      const water = WATER_SPAN ? gsap.utils.clamp(0, 1, (seconds - WATER_SPAN[0]) / (WATER_SPAN[1] - WATER_SPAN[0])) : 0;
 
       if (water > 0) {
         let force = 0;

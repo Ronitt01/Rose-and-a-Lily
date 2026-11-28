@@ -21,5 +21,5 @@ export function bindFinale(section: HTMLElement, scrollTo: ScrollTo, reduced: bo
     .from(q('.finale__rule'), { scaleY: 0, duration: 1.2 })
     .from(chars, { yPercent: 120, duration: 1.3, stagger: 0.022 }, 0.15)
     .from(q('.finale__line'), { autoAlpha: 0, y: 16, filter: 'blur(6px)', duration: 1.2 }, 0.6)
-    .from([q('.restart'), q('.footer')], { autoAlpha: 0, y: 12, duration: 1, stagger: 0.15 }, 0.85);
+    .from([q('.finale__actions'), q('.footer')], { autoAlpha: 0, y: 12, duration: 1, stagger: 0.15 }, 0.85);
 }

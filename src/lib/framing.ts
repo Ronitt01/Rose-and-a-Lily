@@ -5,7 +5,10 @@ import { gsap } from 'gsap';
  * at a given film second. Measured from the footage; used to keep the flowers in frame when the
  * landscape film is cropped to a narrower screen.
  */
-const SUBJECT_X: ReadonlyArray<readonly [seconds: number, x: number]> = [
+export type SubjectPath = ReadonlyArray<readonly [seconds: number, x: number]>;
+
+/** The homepage film (rose, petal, lily). */
+export const HOME_SUBJECT_X: SubjectPath = [
   [0, 0.44], // a touch right of centre at the start, leaving room for the title
   [0.8, 0.47],
   [2.1, 0.47],
@@ -21,7 +24,7 @@ const SUBJECT_X: ReadonlyArray<readonly [seconds: number, x: number]> = [
   [10, 0.5],
 ];
 
-export function subjectXAt(seconds: number): number {
+export function subjectXAt(seconds: number, SUBJECT_X: SubjectPath = HOME_SUBJECT_X): number {
   const next = SUBJECT_X.findIndex(([t]) => t >= seconds);
   if (next === 0) return SUBJECT_X[0][1];
   if (next === -1) return SUBJECT_X[SUBJECT_X.length - 1][1];
@@ -34,7 +37,7 @@ export function subjectXAt(seconds: number): number {
  * Returns a function that pans the cropped film (via the `--frame-x` object-position on `stage`)
  * so the subject at that film second stays centred. A no-op when the screen is as wide as the film.
  */
-export function createFraming(stage: HTMLElement, filmAspect: () => number) {
+export function createFraming(stage: HTMLElement, filmAspect: () => number, subject: SubjectPath = HOME_SUBJECT_X) {
   let width = 0;
   let height = 0;
   let applied = '';
@@ -49,7 +52,7 @@ export function createFraming(stage: HTMLElement, filmAspect: () => number) {
   return (seconds: number) => {
     const rendered = height * filmAspect(); // film width under object-fit: cover
     const overflow = rendered - width;
-    const x = overflow > 1 ? gsap.utils.clamp(0, 1, (subjectXAt(seconds) * rendered - width / 2) / overflow) : 0.5;
+    const x = overflow > 1 ? gsap.utils.clamp(0, 1, (subjectXAt(seconds, subject) * rendered - width / 2) / overflow) : 0.5;
     const value = `${(x * 100).toFixed(1)}%`;
     if (value !== applied) stage.style.setProperty('--frame-x', (applied = value));
     return x;

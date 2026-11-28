@@ -1,0 +1,228 @@
+/* Chapter pages: share tokens.css and site.css; only chapter chrome, placement and accents live here. */
+
+/* 10s of film + 2.5s held on its last frame = 12.5 screens of story, plus the pinned screen */
+.story--chapter {
+  height: calc(13.5 * 100svh);
+}
+
+.nav__chapter {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-4);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: var(--track-micro);
+  text-transform: uppercase;
+}
+
+.nav__count {
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.14em;
+}
+
+/* ---------- Moments, placed around the bullet's path (wide screens; phones use the shared low layout) ---------- */
+@media (min-width: 48rem) {
+  .moment--low-left {
+    bottom: 8svh;
+    left: var(--gutter);
+    width: min(30rem, 34vw);
+  }
+
+  .moment--high-left {
+    top: 16svh;
+    left: var(--gutter);
+    width: min(30rem, 32vw);
+  }
+
+  .moment--mid-left {
+    top: 32svh;
+    left: var(--gutter);
+    width: min(26rem, 29vw);
+  }
+
+  .moment--high-centre {
+    top: 12svh;
+    left: 50%;
+    width: min(44rem, 60vw);
+    translate: -50% 0;
+    text-align: center;
+  }
+
+  .moment--high-centre .eyebrow {
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+}
+
+/* the impact line carries the moment, so it is set larger */
+.moment--impact .chapter__title {
+  font-size: var(--fs-display);
+}
+
+/* champagne gold where the light first appears underground */
+.moment--gold {
+  --accent: var(--c-gold);
+}
+
+.moment--gold .chapter__title em {
+  color: var(--c-gold);
+}
+
+.moment--climax .chapter__title {
+  font-size: clamp(2.5rem, 1.3rem + 3.6vw, 5.25rem);
+}
+
+/* ---------- Closing composition over the last frame ---------- */
+.ending {
+  text-align: center;
+}
+
+@media (min-width: 48rem) {
+  .ending {
+    top: 50%;
+    left: 50%;
+    width: min(40rem, 86vw);
+    translate: -50% -42%;
+  }
+}
+
+.ending .eyebrow {
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+/* a wider, deeper shade so the closing words sit calmly over the busy, sunlit rose field */
+.chapter.ending {
+  --scrim: rgba(25, 9, 18, 0.78);
+  --accent: var(--c-gold); /* dusty rose would vanish against the red field */
+}
+
+.ending .chapter__inner::before {
+  inset: -60% -70%;
+}
+
+.ending__title {
+  font-size: clamp(1.75rem, 0.9rem + 3vw, 3.75rem);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-variation-settings: 'opsz' 16;
+}
+
+.ending__line {
+  margin-inline: auto;
+  font-family: var(--font-display);
+  font-size: var(--fs-lead);
+  font-style: italic;
+}
+
+.ending__tease {
+  margin-top: var(--s-8);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: var(--track-micro);
+  text-transform: uppercase;
+  color: var(--c-gold);
+}
+
+.ending__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-6) var(--s-12);
+  margin-top: var(--s-8);
+  pointer-events: auto;
+}
+
+.next {
+  display: grid;
+  gap: var(--s-1);
+  text-align: left;
+}
+
+.next__label,
+.next__note {
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: var(--track-micro);
+  text-transform: uppercase;
+}
+
+.next__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lead);
+  font-style: italic;
+}
+
+.next__note {
+  color: var(--c-gold);
+}
+
+.next--soon {
+  opacity: 0.78;
+}
+
+.return {
+  position: relative;
+  padding-block: var(--s-3);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: var(--track-micro);
+  text-transform: uppercase;
+  background: linear-gradient(currentColor, currentColor) left calc(100% - var(--s-2)) / 100% 1px no-repeat;
+  transition: background-size var(--dur-ui) var(--ease-out);
+}
+
+.return:hover {
+  background-size: 0% 1px;
+  background-position: right calc(100% - var(--s-2));
+}
+
+.story--chapter .scroll-cue__text {
+  white-space: nowrap;
+}
+
+@media (max-width: 47.9375rem) {
+  /* room for the longer scroll cue under the title */
+  .story--chapter .hero {
+    bottom: calc(18svh + env(safe-area-inset-bottom));
+  }
+
+  /* the closing words keep their own shade on phones: the last frame is bright, and the
+     shared light shade alone would leave ivory type on ivory */
+  .ending .chapter__inner::before {
+    display: block;
+    inset: -35% -25%;
+  }
+
+  .nav__chapter {
+    flex-direction: column;
+    gap: var(--s-1);
+    align-items: flex-end;
+    text-align: right;
+    max-width: 9rem;
+  }
+
+  .moment--high-centre .eyebrow {
+    flex-direction: row;
+    gap: var(--s-4);
+  }
+
+  .ending {
+    bottom: calc(8svh + env(safe-area-inset-bottom));
+    text-align: center;
+  }
+
+  .ending .eyebrow {
+    flex-direction: column;
+  }
+
+  .ending__nav {
+    flex-direction: column;
+  }
+
+  .next {
+    text-align: center;
+  }
+}
