@@ -112,6 +112,7 @@ export async function createFilmRenderer(
         sharpen: 0.65,
         grain: 0.045,
         fx: fx ? 1 : 0,
+        detail: 0,
         shock: [0, 0, 0, 0],
         shake: [0, 0, 0, 0],
         roots: [0, 0, 0, 0],
@@ -235,6 +236,7 @@ export async function createFilmRenderer(
           roots_gate: [...b.rootsGate, compact ? 0 : 1, 0],
           cursor: [pointer.x, pointer.y, lamp, 0.16],
           focus: b.focus,
+          detail: b.detail,
           lens: [b.defocus, shafts ? 1 : 0, compact ? 0 : b.motes, b.drift],
           loupe: [pointer.x, pointer.y, (compact ? 0 : 0.065) * drop * b.loupe, 1.6],
         };

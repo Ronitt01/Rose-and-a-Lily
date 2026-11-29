@@ -18,6 +18,8 @@ export interface FilmFx {
   focus?: readonly Key4[];
   /** Light shafts: keys of [light x, light y, gain, sky line], video uv. Dust floats only inside them. */
   rays?: { keys: readonly Key4[]; threshold: number; tint: readonly [number, number, number]; motes: number };
+  /** Extra wide-radius sharpening: keys of [film second, amount 0–1], linear between keys. */
+  detail?: readonly (readonly [number, number])[];
   /** Film seconds over which the dewdrop loupe becomes available, [start, full]. */
   loupe?: Vec2;
 }
@@ -26,7 +28,7 @@ export const ramp = (s: number, a: number, b: number) => gsap.utils.clamp(0, 1, 
 const bump = (s: number, [a, m, b]: readonly [number, number, number]) => (s < m ? ramp(s, a, m) : 1 - ramp(s, m, b));
 
 /** Linear keys, ends held (same rule as subjectXAt). */
-function track(keys: readonly Key4[], s: number): number[] {
+function track(keys: readonly (readonly [number, readonly number[]])[], s: number): number[] {
   const i = keys.findIndex(([t]) => t >= s);
   if (i === 0) return [...keys[0][1]];
   if (i === -1) return [...keys[keys.length - 1][1]];
@@ -65,6 +67,7 @@ export function beatsAt(fx: FilmFx, s: number) {
     motes: fx.rays?.motes ?? 0,
     drift: s * 0.03, // dust drifts with the film, so it runs backwards on a back-scroll
     loupe: fx.loupe ? ramp(s, ...fx.loupe) : 0,
+    detail: fx.detail ? track(fx.detail.map(([t, v]) => [t, [v]] as const), s)[0] : 0,
   };
 }
 
@@ -72,5 +75,6 @@ if (import.meta.env.DEV) {
   const fx: FilmFx = { shock: { t: 4, at: [0.5, 0.6], strength: 1 }, cuts: [[1, 1.2, 1.5]] };
   console.assert(beatsAt(fx, 3.99).shock[3] === 0 && beatsAt(fx, 5.2).shock[3] === 0, 'shock outside its window');
   console.assert(JSON.stringify(beatsAt(fx, 4.3)) === JSON.stringify(beatsAt(fx, 4.3)), 'beats are pure in seconds');
+  console.assert(beatsAt({ detail: [[0, 1], [2, 1], [3, 0]] }, 2.5).detail === 0.5, 'detail keys');
   console.assert(beatsAt(fx, 1.2).defocus === 1 && beatsAt(fx, 0.9).defocus === 0 && beatsAt(fx, 1.6).defocus === 0, 'cut bump');
 }

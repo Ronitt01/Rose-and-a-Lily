@@ -50,6 +50,12 @@ bootFilmPage({
       tint: [1, 0.94, 0.82],
       motes: 1,
     },
+    // extra sharpening through the rose field and the forest pool, where the footage is softest; off before the cut underground
+    detail: [
+      [0, 1],
+      [2.4, 1],
+      [2.6, 0],
+    ],
     // the dewdrop loupe forms under a resting cursor once the lily has opened
     loupe: [7.4, 7.9],
   },

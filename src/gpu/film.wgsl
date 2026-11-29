@@ -15,6 +15,7 @@ struct Film {
   sharpen: f32,      // 0–1
   grain: f32,        // grain amplitude
   fx: f32,           // 1 on chapter pages: enables the highlight shoulder
+  detail: f32,       // 0–1, extra wide-radius sharpening for soft, upscaled stretches of the film
   shock: vec4f,      // xy impact (video uv), z ring radius (video heights), w strength; 0 = off
   shake: vec4f,      // xy camera offset (video uv), z exposure punch, w chromatic split allowed (0 on compact)
   roots: vec4f,      // xy fuse origin (video uv), z fuse front (video heights), w amount; 0 = off
@@ -143,6 +144,14 @@ fn embers(uv: vec2f, aspect_s: f32, offset: vec2f, shown: vec2f) -> f32 {
   let amp = sqrt(clamp(min(lo, 2.0 - hi) / max(hi, vec3f(1e-4)), vec3f(0.0), vec3f(1.0)));
   let k = -amp * mix(0.125, 0.2, film.sharpen) * film.sharpen;
   var color = (c + (n + s + e + w) * k) / (1.0 + 4.0 * k);
+
+  // detail: an unsharp mask a few pixels wide recovers the softness the upscale leaves; the clamp
+  // caps each edge's boost, so the red roses never grow dark halos
+  if (film.detail > 0.0) {
+    let q = px * 2.5;
+    let around = (footage(vuv + vec2f(q.x, 0.0)) + footage(vuv - vec2f(q.x, 0.0)) + footage(vuv + vec2f(0.0, q.y)) + footage(vuv - vec2f(0.0, q.y))) * 0.25;
+    color += clamp(c - around, vec3f(-0.07), vec3f(0.07)) * film.detail;
+  }
 
   // chromatic split on the shock front and at the drop's rim (desktop only)
   if (ring > 0.01 && film.shake.w > 0.5) {
