@@ -18,8 +18,10 @@ export interface FilmFx {
   focus?: readonly Key4[];
   /** Light shafts: keys of [light x, light y, gain, sky line], video uv. Dust floats only inside them. */
   rays?: { keys: readonly Key4[]; threshold: number; tint: readonly [number, number, number]; motes: number };
-  /** Extra wide-radius sharpening: keys of [film second, amount 0–1], linear between keys. */
-  detail?: readonly (readonly [number, number])[];
+  /** Colour grade keys of [film second, 0 dark world – 1 light world], replacing the page's light ramp. */
+  grade?: readonly (readonly [number, number])[];
+  /** Display sharpening 0–1 (default 0.65); films sharpened when they were made need less. */
+  sharpen?: number;
   /** Film seconds over which the dewdrop loupe becomes available, [start, full]. */
   loupe?: Vec2;
 }
@@ -67,7 +69,7 @@ export function beatsAt(fx: FilmFx, s: number) {
     motes: fx.rays?.motes ?? 0,
     drift: s * 0.03, // dust drifts with the film, so it runs backwards on a back-scroll
     loupe: fx.loupe ? ramp(s, ...fx.loupe) : 0,
-    detail: fx.detail ? track(fx.detail.map(([t, v]) => [t, [v]] as const), s)[0] : 0,
+    grade: fx.grade ? track(fx.grade.map(([t, v]) => [t, [v]] as const), s)[0] : null,
   };
 }
 
@@ -75,6 +77,6 @@ if (import.meta.env.DEV) {
   const fx: FilmFx = { shock: { t: 4, at: [0.5, 0.6], strength: 1 }, cuts: [[1, 1.2, 1.5]] };
   console.assert(beatsAt(fx, 3.99).shock[3] === 0 && beatsAt(fx, 5.2).shock[3] === 0, 'shock outside its window');
   console.assert(JSON.stringify(beatsAt(fx, 4.3)) === JSON.stringify(beatsAt(fx, 4.3)), 'beats are pure in seconds');
-  console.assert(beatsAt({ detail: [[0, 1], [2, 1], [3, 0]] }, 2.5).detail === 0.5, 'detail keys');
+  console.assert(beatsAt({ grade: [[0, 1], [2, 1], [3, 0]] }, 2.5).grade === 0.5 && beatsAt({}, 2).grade === null, 'grade keys');
   console.assert(beatsAt(fx, 1.2).defocus === 1 && beatsAt(fx, 0.9).defocus === 0 && beatsAt(fx, 1.6).defocus === 0, 'cut bump');
 }
