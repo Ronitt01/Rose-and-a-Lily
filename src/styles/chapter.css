@@ -274,9 +274,9 @@ a.next:focus-visible .next__arrow {
   background: radial-gradient(closest-side, var(--scrim) 55%, transparent);
 }
 
-/* ---------- Chapter 03: a 20.8s film + 3s held on its last frame, plus the pinned screen ---------- */
+/* ---------- Chapter 03: a 25.3s film + 3s held on its last frame, plus the pinned screen ---------- */
 .story--chapter-03 {
-  height: calc(24.85 * 100svh);
+  height: calc(29.35 * 100svh);
 }
 
 @media (min-width: 48rem) {

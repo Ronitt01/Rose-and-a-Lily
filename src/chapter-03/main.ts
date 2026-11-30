@@ -15,45 +15,47 @@ bootFilmPage({
     landscape: '/media/chapter-03-first-encounter.mp4',
     compact: '/media/chapter-03-first-encounter-1080.mp4',
     fps: 24,
-    seconds: 20.8333, // 500 frames
+    seconds: 25.2917, // 607 frames: 500 from the two takes, plus in-betweens that slow the petal's flight
   },
   // cropped screens follow the story: the valley rose, the petal, the lily, then pan between the two flowers
   subject: [
     [0, 0.5],
     [2, 0.52],
-    [3, 0.62],
-    [5, 0.5],
-    [6, 0.6],
-    [9.6, 0.6],
-    [10.6, 0.42],
-    [11.6, 0.3],
-    [12.8, 0.3],
-    [13.8, 0.7],
-    [15.2, 0.7],
-    [16.2, 0.55],
-    [20.9, 0.52],
+    [4, 0.62],
+    [8, 0.5],
+    [10, 0.6],
+    [14.1, 0.6],
+    [15.1, 0.42],
+    [16.1, 0.3],
+    [17.3, 0.3],
+    [18.3, 0.7],
+    [19.7, 0.7],
+    [20.7, 0.55],
+    [25.4, 0.52],
   ],
   // unused: the grade keys below drive the colour; the page still names its light span
   light: [0, 1],
   // the stream in the lily's sanctuary answers the cursor until the two takes meet
-  water: [3.8, 4.3, 9.4, 9.9],
+  water: [5.6, 6.6, 13.9, 14.4],
   // the nav sits on the bright valley sky, then the stone passage and sanctuary, then the misty shared garden
   lightScenes: [
-    [0.7, 3.4],
-    [11.3, Infinity],
+    [0.7, 4.8],
+    [15.8, Infinity],
   ],
   // hold the final composition so it can be read and the links reached
   tail: 3,
   fx: {
     // daylight throughout: between the homepage's deep, contrasty grade and the warm light one, for depth without crushing
     grade: [[0, 0.45]],
+    // the morning haze softens every shot; local contrast gives back the homepage's crisp, dimensional look
+    clarity: 0.6,
     // a focus breath over the join between the two takes, so it reads as the lens settling, not a dissolve
-    cuts: [[10.62, 10.86, 11.1]],
+    cuts: [[15.12, 15.36, 15.6]],
     // sunbeams through the shared clearing as the camera pulls back, with dust drifting in them
     rays: {
       keys: [
-        [17.2, [0.78, -0.12, 0, 0.42]],
-        [18.4, [0.78, -0.12, 0.6, 0.42]],
+        [21.7, [0.78, -0.12, 0, 0.42]],
+        [22.9, [0.78, -0.12, 0.6, 0.42]],
       ],
       threshold: 0.72,
       tint: [1, 0.92, 0.78],

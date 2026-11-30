@@ -15,6 +15,7 @@ struct Film {
   sharpen: f32,      // 0–1
   grain: f32,        // grain amplitude
   fx: f32,           // 1 on chapter pages: enables the highlight shoulder
+  clarity: f32,      // 0–1, local mid-tone contrast that cuts through haze (chapters only: needs blur_tex)
   shock: vec4f,      // xy impact (video uv), z ring radius (video heights), w strength; 0 = off
   shake: vec4f,      // xy camera offset (video uv), z exposure punch, w chromatic split allowed (0 on compact)
   roots: vec4f,      // xy fuse origin (video uv), z fuse front (video heights), w amount; 0 = off
@@ -165,6 +166,14 @@ fn embers(uv: vec2f, aspect_s: f32, offset: vec2f, shown: vec2f) -> f32 {
     color = mix(color, bg, min(coc, 1.0) * 0.85);
   }
   color += color * inside * film.focus.w * 0.08 * vec3f(1.0, 0.92, 0.78);
+
+  // clarity: lift local contrast against the softened frame, weighted to the mid-tones so highlights never
+  // bloom and shadows never crush; the clamp keeps edges free of halos
+  if (film.clarity > 0.0) {
+    let base = textureSampleLevel(blur_tex, samp, vuv, 0.0).rgb;
+    let mid = max(1.0 - abs(luma(color) - 0.5) * 1.4, 0.0);
+    color += clamp(color - base, vec3f(-0.12), vec3f(0.12)) * film.clarity * mid;
+  }
 
   // glow: a ring of taps gathers only what is brighter than the scene around it,
   // so the gold ripple ring and lily highlights bloom while the ivory mist does not
