@@ -58,3 +58,13 @@ export function createFraming(stage: HTMLElement, filmAspect: () => number, subj
     return x;
   };
 }
+
+/** Width of the portrait cut, as a fraction of the 16:9 film: a 2:3 window, so phones up to 2:3 never see past it. */
+export const PORTRAIT_WIDTH = 2 / 3 / (16 / 9);
+
+/**
+ * Left edge (0–1 of the landscape film) of the portrait cut at a film second: centred on the subject,
+ * held inside the frame. The portrait films are baked with this same rule.
+ */
+export const portraitLeftAt = (seconds: number, subject: SubjectPath = HOME_SUBJECT_X) =>
+  gsap.utils.clamp(0, 1 - PORTRAIT_WIDTH, subjectXAt(seconds, subject) - PORTRAIT_WIDTH / 2);

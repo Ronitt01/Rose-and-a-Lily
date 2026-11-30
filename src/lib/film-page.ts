@@ -4,7 +4,7 @@ import { SplitText } from 'gsap/SplitText';
 import { createSmoothScroll, type SmoothScroll } from './smooth-scroll';
 import { loadVideo } from './video-loader';
 import { createVideoScrubber, type VideoScrubber } from './video-scrubber';
-import { createFraming, type SubjectPath } from './framing';
+import { createFraming, PORTRAIT_WIDTH, portraitLeftAt, type SubjectPath } from './framing';
 import { createStory, FILM_SECONDS, type Story } from '../story/story';
 import { createLoadProgress, revealHero } from '../story/intro';
 import { bindChrome, type LightScenes } from '../ui/chrome';
@@ -15,8 +15,8 @@ export interface FilmPageOptions {
   /**
    * Every film is AI-upscaled and encoded with a keyframe every 3 frames and no B-frames
    * (ffmpeg -crf 18 -g 3 -bf 0), so any frame decodes in at most three steps in either scroll
-   * direction. `compact` is a 1080p cut for phones and small screens. A portrait cut can be added
-   * later: phones held upright load `portrait` instead, and framing adapts to its aspect ratio.
+   * direction. `compact` is a 1080p cut for phones and small screens. `portrait` is a 960×1440 cut that
+   * follows `subject` (see portraitLeftAt); phones held upright load it for full-height detail.
    */
   film: { landscape: string; compact: string; portrait?: string; fps: number; /** Film length in seconds (default 10). */ seconds?: number };
   /** Where the subject sits across the frame over time, for cropped (narrow) screens. */
@@ -48,6 +48,8 @@ export async function bootFilmPage({ film, subject, light, water, fx, lightScene
   const compact = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 
   const filmSeconds = film.seconds ?? FILM_SECONDS;
+  const portrait = !!film.portrait && matchMedia('(orientation: portrait) and (max-aspect-ratio: 2/3)').matches;
+  const src = portrait ? film.portrait! : compact ? film.compact : film.landscape;
 
   const scroll = createSmoothScroll(!reduced);
   scroll.lock();
@@ -55,7 +57,7 @@ export async function bootFilmPage({ film, subject, light, water, fx, lightScene
 
   const stage = $('[data-stage]');
   const video = $<HTMLVideoElement>('.stage__video');
-  const frame = createFraming(stage, () => (video.videoWidth ? video.videoWidth / video.videoHeight : 16 / 9), subject);
+  const frame = createFraming(stage, () => (video.videoWidth ? video.videoWidth / video.videoHeight : 16 / 9), portrait ? [[0, 0.5]] : subject); // the portrait cut already follows the subject
 
   let scrubber: VideoScrubber | undefined;
   let gpuFilm: FilmRenderer | undefined;
@@ -78,7 +80,6 @@ export async function bootFilmPage({ film, subject, light, water, fx, lightScene
 
   const loader = $('[data-loader]');
   const setLoadProgress = createLoadProgress(loader);
-  const src = film.portrait && matchMedia('(orientation: portrait)').matches ? film.portrait : compact ? film.compact : film.landscape;
   try {
     await loadVideo(video, src, setLoadProgress);
     // the story is timed to the film; a re-encoded film of another length would put every caption off its moment
@@ -101,6 +102,7 @@ export async function bootFilmPage({ film, subject, light, water, fx, lightScene
         light,
         water,
         fx,
+        crop: portrait ? (s) => [portraitLeftAt(s, subject), PORTRAIT_WIDTH] : undefined,
         onFailure: (error) => {
           console.warn('[blooms] WebGPU effects stopped; showing the plain film.', error);
           gpuFilm = undefined;

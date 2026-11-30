@@ -29,6 +29,11 @@ interface Options {
   water?: FadeSpan;
   /** Chapter story beats (shockwave, roots, lens, shafts, dewdrop). Omit on the homepage. */
   fx?: FilmFx;
+  /**
+   * For a film cut from the landscape one by a moving window: [left, width] of that window, in landscape
+   * video uv, at a film second. Beats are authored in landscape uv and are moved into the cut with it.
+   */
+  crop?: (seconds: number) => readonly [number, number];
 }
 
 /**
@@ -39,10 +44,10 @@ interface Options {
 export async function createFilmRenderer(
   canvas: HTMLCanvasElement,
   video: HTMLVideoElement,
-  { compact, onFailure, light: LIGHT_SPAN, water: WATER_SPAN, fx }: Options,
+  { compact, onFailure, light: LIGHT_SPAN, water: WATER_SPAN, fx, crop }: Options,
 ): Promise<FilmRenderer> {
   const gpu = await init();
-  const output = surface(gpu, canvas, { dpr: [1, compact ? 1.25 : 1.5] });
+  const output = surface(gpu, canvas, { dpr: [1, compact ? 1.75 : 2] });
   const linear = sampler(gpu, { minFilter: 'linear', magFilter: 'linear', addressModeU: 'clamp-to-edge', addressModeV: 'clamp-to-edge' });
 
   const videoSize: [number, number] = [video.videoWidth, video.videoHeight];
@@ -214,6 +219,8 @@ export async function createFilmRenderer(
         const speed = pointer.travel / dt; // CSS px per second
         pointer.travel = 0;
         const b = beatsAt(fx, shownSeconds);
+        const [cropLeft, cropWidth] = crop?.(shownSeconds) ?? [0, 1];
+        const vx = (x: number) => (x - cropLeft) / cropWidth;
         const hover = !compact && pointer.mouse && pointer.inside;
         const ease = (rate: number) => 1 - Math.exp(-dt * rate);
         lamp += ((hover && b.roots[3] > 0 ? 1 : 0) - lamp) * ease(6);
@@ -225,16 +232,16 @@ export async function createFilmRenderer(
         document.documentElement.classList.toggle('is-loupe', drop > 0.5);
         const shafts = !!rays && b.rays.gain > 0;
         if (rays && shafts) {
-          rays.fx.set({ rays: { light: [b.rays.light[0] + nudge, b.rays.light[1]], gain: b.rays.gain, sky: b.rays.sky, frame_x: frameX } });
+          rays.fx.set({ rays: { light: [vx(b.rays.light[0] + nudge), b.rays.light[1]], gain: b.rays.gain, sky: b.rays.sky, frame_x: frameX } });
           frame.pass(rays.target, rays.fx);
         }
         beats = {
-          shock: b.shock,
-          shake: compact ? [0, 0, b.punch, 0] : [...b.shake, b.punch, 1],
-          roots: b.roots,
+          shock: [vx(b.shock[0]), ...b.shock.slice(1)],
+          shake: compact ? [0, 0, b.punch, 0] : [b.shake[0] / cropWidth, b.shake[1], b.punch, 1],
+          roots: [vx(b.roots[0]), ...b.roots.slice(1)],
           roots_gate: [...b.rootsGate, compact ? 0 : 1, 0],
           cursor: [pointer.x, pointer.y, lamp, 0.16],
-          focus: b.focus,
+          focus: [vx(b.focus[0]), ...b.focus.slice(1)],
           lens: [b.defocus, shafts ? 1 : 0, compact ? 0 : b.motes, b.drift],
           loupe: [pointer.x, pointer.y, (compact ? 0 : 0.065) * drop * b.loupe, 1.6],
         };

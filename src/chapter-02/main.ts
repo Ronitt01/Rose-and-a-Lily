@@ -10,7 +10,7 @@ import { bootFilmPage } from '../lib/film-page';
 
 // Chapter 02: The Arrival of a Lily. Past the roses, rain reaches a sleeping bulb and a lily rises into the light.
 bootFilmPage({
-  film: { landscape: '/media/chapter-02-arrival-of-a-lily.mp4', compact: '/media/chapter-02-arrival-of-a-lily-1080.mp4', fps: 24 },
+  film: { landscape: '/media/chapter-02-arrival-of-a-lily.mp4', compact: '/media/chapter-02-arrival-of-a-lily-1080.mp4', portrait: '/media/chapter-02-arrival-of-a-lily-portrait.mp4', fps: 24 },
   // the pool, the bulb, the stem and the flower all sit at the centre of the frame
   subject: [
     [0, 0.5],

@@ -10,7 +10,7 @@ import { bootFilmPage } from '../lib/film-page';
 
 // Chapter 01: The Birth of a Rose. A bullet falls into a barren valley; a garden grows where it lands.
 bootFilmPage({
-  film: { landscape: '/media/chapter-01-birth-of-a-rose.mp4', compact: '/media/chapter-01-birth-of-a-rose-1080.mp4', fps: 24 },
+  film: { landscape: '/media/chapter-01-birth-of-a-rose.mp4', compact: '/media/chapter-01-birth-of-a-rose-1080.mp4', portrait: '/media/chapter-01-birth-of-a-rose-portrait.mp4', fps: 24 },
   // the bullet: centred, drifting right as it launches, centred again as it falls and lands
   subject: [
     [0, 0.49],

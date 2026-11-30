@@ -14,6 +14,7 @@ bootFilmPage({
   film: {
     landscape: '/media/chapter-03-first-encounter.mp4',
     compact: '/media/chapter-03-first-encounter-1080.mp4',
+    portrait: '/media/chapter-03-first-encounter-portrait.mp4',
     fps: 24,
     seconds: 25.2917, // 607 frames: 500 from the two takes, plus in-betweens that slow the petal's flight
   },
