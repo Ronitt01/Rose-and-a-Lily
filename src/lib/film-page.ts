@@ -18,7 +18,7 @@ export interface FilmPageOptions {
    * direction. `compact` is a 1080p cut for phones and small screens. A portrait cut can be added
    * later: phones held upright load `portrait` instead, and framing adapts to its aspect ratio.
    */
-  film: { landscape: string; compact: string; portrait?: string; fps: number };
+  film: { landscape: string; compact: string; portrait?: string; fps: number; /** Film length in seconds (default 10). */ seconds?: number };
   /** Where the subject sits across the frame over time, for cropped (narrow) screens. */
   subject?: SubjectPath;
   /** Film seconds over which the WebGPU grade turns from the dark world to the warm, light one. */
@@ -47,6 +47,8 @@ export async function bootFilmPage({ film, subject, light, water, fx, lightScene
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const compact = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 
+  const filmSeconds = film.seconds ?? FILM_SECONDS;
+
   const scroll = createSmoothScroll(!reduced);
   scroll.lock();
   window.scrollTo(0, 0);
@@ -62,10 +64,11 @@ export async function bootFilmPage({ film, subject, light, water, fx, lightScene
     section: $('[data-story]'),
     reduced,
     tail,
+    filmSeconds,
     onProgress: (progress, scrolled) => {
       scrubber?.setProgress(progress);
-      const frameX = frame(progress * FILM_SECONDS);
-      gpuFilm?.update(progress * FILM_SECONDS, frameX);
+      const frameX = frame(progress * filmSeconds);
+      gpuFilm?.update(progress * filmSeconds, frameX);
       updateChrome?.(scrolled);
     },
   });
@@ -78,8 +81,10 @@ export async function bootFilmPage({ film, subject, light, water, fx, lightScene
   const src = film.portrait && matchMedia('(orientation: portrait)').matches ? film.portrait : compact ? film.compact : film.landscape;
   try {
     await loadVideo(video, src, setLoadProgress);
+    // the story is timed to the film; a re-encoded film of another length would put every caption off its moment
+    if (Math.abs(video.duration - filmSeconds) > 0.1) console.warn(`[blooms] The film is ${video.duration.toFixed(2)}s but the story is timed for ${filmSeconds}s.`);
     scrubber = createVideoScrubber(video, film.fps);
-    scrubber.setProgress(Math.min(1, (story.trigger.progress * story.length) / FILM_SECONDS));
+    scrubber.setProgress(Math.min(1, (story.trigger.progress * story.length) / filmSeconds));
     stage.classList.add('is-ready');
   } catch (error) {
     // the story still works over still frames of the film
@@ -102,7 +107,7 @@ export async function bootFilmPage({ film, subject, light, water, fx, lightScene
           stage.classList.remove('is-gpu');
         },
       });
-      const seconds = Math.min(FILM_SECONDS, story.trigger.progress * story.length);
+      const seconds = Math.min(filmSeconds, story.trigger.progress * story.length);
       gpuFilm.update(seconds, frame(seconds));
       stage.classList.add('is-gpu');
     } catch (error) {

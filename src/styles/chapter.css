@@ -273,3 +273,53 @@ a.next:focus-visible .next__arrow {
   inset: -28% -34%;
   background: radial-gradient(closest-side, var(--scrim) 55%, transparent);
 }
+
+/* ---------- Chapter 03: a 20.8s film + 3s held on its last frame, plus the pinned screen ---------- */
+.story--chapter-03 {
+  height: calc(24.85 * 100svh);
+}
+
+@media (min-width: 48rem) {
+  /* centred below the two flowers, over the leaves at the bottom of the frame */
+  .moment--low-centre {
+    bottom: 9svh;
+    left: 50%;
+    width: min(46rem, 70vw);
+    translate: -50% 0;
+    text-align: center;
+  }
+
+  /* the closing words sit in the soil band, under the rose and lily, so both stay in view */
+  .ending--low {
+    top: auto;
+    bottom: calc(4svh + env(safe-area-inset-bottom));
+    width: min(46rem, 86vw);
+    translate: -50% 0;
+  }
+}
+
+.ending--low .chapter__inner::before {
+  inset: -22% -26%;
+  background: radial-gradient(closest-side, var(--scrim) 50%, transparent);
+}
+
+.ending__statement {
+  font-size: clamp(1.625rem, 0.95rem + 1.9vw, 2.875rem);
+}
+
+.ending--low .ending__tease {
+  max-width: none;
+  margin: var(--s-4) auto 0;
+}
+
+.ending--low .ending__nav {
+  margin-top: var(--s-6);
+}
+
+@media (max-width: 47.9375rem) {
+  /* ivory lines over the bright shared garden keep their own shade on phones, where the bottom shade turns pearl */
+  .moment--shade .chapter__inner::before {
+    display: block;
+    inset: -40% -20%;
+  }
+}

@@ -2,7 +2,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 
-/** Length of the film in seconds. The whole story timeline is laid out on this clock. */
+/** Default length of a film in seconds. The whole story timeline is laid out on the film's clock. */
 export const FILM_SECONDS = 10;
 /** Film second at which the dark rose garden gives way to the ivory lily world. */
 export const LIGHT_FROM = 3.6;
@@ -30,6 +30,8 @@ interface StoryOptions {
   reduced: boolean;
   /** Seconds the story keeps scrolling after the film ends, holding its last frame. */
   tail?: number;
+  /** Length of this page's film in seconds (default FILM_SECONDS). */
+  filmSeconds?: number;
   /** filmProgress (0–1) drives the video; scrollProgress (0–1) covers the whole story including the tail. */
   onProgress(filmProgress: number, scrollProgress: number): void;
 }
@@ -78,8 +80,8 @@ function addChapter(tl: gsap.core.Timeline, { el, in: tIn, out }: Chapter, reduc
  * Builds the one scroll-scrubbed timeline that runs the whole film: hero exit, every chapter's
  * entrance and exit, and the hand-off to the finale. Chapter timings come from the markup.
  */
-export function createStory({ section, reduced, tail = 0, onProgress }: StoryOptions): Story {
-  const length = FILM_SECONDS + tail;
+export function createStory({ section, reduced, tail = 0, filmSeconds = FILM_SECONDS, onProgress }: StoryOptions): Story {
+  const length = filmSeconds + tail;
   const hero = section.querySelector('[data-hero]');
   const cue = section.querySelector('[data-scroll-cue]');
   const fade = section.querySelector('[data-stage-fade]');
@@ -108,7 +110,7 @@ export function createStory({ section, reduced, tail = 0, onProgress }: StoryOpt
     if (shiftAt) tl.fromTo(chapter.el, tone('dark'), { ...tone('light'), duration: 0.45 }, Number(shiftAt));
   }
 
-  if (fade) tl.fromTo(fade, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7 }, FILM_SECONDS - 0.7);
+  if (fade) tl.fromTo(fade, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7 }, filmSeconds - 0.7);
 
   const trigger = ScrollTrigger.create({
     trigger: section,
@@ -120,7 +122,7 @@ export function createStory({ section, reduced, tail = 0, onProgress }: StoryOpt
     onUpdate: (self) => report(self.progress),
   });
   function report(scroll: number) {
-    onProgress(Math.min(1, (scroll * length) / FILM_SECONDS), scroll);
+    onProgress(Math.min(1, (scroll * length) / filmSeconds), scroll);
   }
   report(trigger.progress);
 
