@@ -112,7 +112,6 @@ export async function createFilmRenderer(
         sharpen: fx?.sharpen ?? 0.65,
         grain: 0.045,
         fx: fx ? 1 : 0,
-        clarity: fx?.clarity ?? 0,
         shock: [0, 0, 0, 0],
         shake: [0, 0, 0, 0],
         roots: [0, 0, 0, 0],

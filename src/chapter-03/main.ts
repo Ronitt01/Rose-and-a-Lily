@@ -47,8 +47,6 @@ bootFilmPage({
   fx: {
     // daylight throughout: between the homepage's deep, contrasty grade and the warm light one, for depth without crushing
     grade: [[0, 0.45]],
-    // the morning haze softens every shot; local contrast gives back the homepage's crisp, dimensional look
-    clarity: 0.6,
     // a focus breath over the join between the two takes, so it reads as the lens settling, not a dissolve
     cuts: [[15.12, 15.36, 15.6]],
     // sunbeams through the shared clearing as the camera pulls back, with dust drifting in them

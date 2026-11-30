@@ -22,8 +22,6 @@ export interface FilmFx {
   grade?: readonly (readonly [number, number])[];
   /** Display sharpening 0–1 (default 0.65); films sharpened when they were made need less. */
   sharpen?: number;
-  /** Local mid-tone contrast 0–1 that cuts through haze (default 0). */
-  clarity?: number;
   /** Film seconds over which the dewdrop loupe becomes available, [start, full]. */
   loupe?: Vec2;
 }
