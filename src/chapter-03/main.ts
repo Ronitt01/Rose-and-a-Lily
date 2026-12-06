@@ -8,53 +8,58 @@ import '../styles/chapter.css';
 
 import { bootFilmPage } from '../lib/film-page';
 
-// Chapter 03: The First Encounter. A petal leaves the rose valley for the lily's sanctuary, and the two
-// flowers stand side by side for the first time. Two Gemini takes joined into one film at 10.83s.
+// Chapter 03: The First Encounter. A petal leaves the rose valley for the lily's sanctuary; the rose rises
+// beside the lily, and their roots reach for the same water. One continuous Gemini take.
 bootFilmPage({
   film: {
     landscape: '/media/chapter-03-first-encounter.mp4',
     compact: '/media/chapter-03-first-encounter-1080.mp4',
     portrait: '/media/chapter-03-first-encounter-portrait.mp4',
     fps: 24,
-    seconds: 25.2917, // 607 frames: 500 from the two takes, plus in-betweens that slow the petal's flight
+    seconds: 35, // 840 frames: the 720-frame take, plus in-betweens that slow the petal's flight (2–12s)
   },
-  // cropped screens follow the story: the valley rose, the petal, the lily, then pan between the two flowers
+  // cropped screens follow the story: the valley rose, the petal through the passage, the lily, then both flowers
   subject: [
     [0, 0.5],
-    [2, 0.52],
-    [4, 0.62],
-    [8, 0.5],
-    [10, 0.6],
-    [14.1, 0.6],
-    [15.1, 0.42],
-    [16.1, 0.3],
-    [17.3, 0.3],
-    [18.3, 0.7],
-    [19.7, 0.7],
-    [20.7, 0.55],
-    [25.4, 0.52],
+    [2, 0.5],
+    [3.2, 0.58],
+    [4.4, 0.5],
+    [7, 0.45],
+    [9, 0.33],
+    [11, 0.42],
+    [12.5, 0.48],
+    [14, 0.45],
+    [17, 0.5],
+    [20, 0.48],
+    [21.5, 0.42],
+    [22.2, 0.3],
+    [26.5, 0.33],
+    [28.3, 0.66], // as they meet, narrow screens pan from the lily to the rose…
+    [29.2, 0.66],
+    [31, 0.34], // …back to the lily, "different in every way"…
+    [31.6, 0.34],
+    [34, 0.5], // …and settle on the shared water beneath their roots
+    [35, 0.5],
   ],
   // unused: the grade keys below drive the colour; the page still names its light span
   light: [0, 1],
-  // the stream in the lily's sanctuary answers the cursor until the two takes meet
-  water: [5.6, 6.6, 13.9, 14.4],
-  // the nav sits on the bright valley sky, then the stone passage and sanctuary, then the misty shared garden
+  // the sanctuary's stream answers the cursor until the camera sinks below the ground
+  water: [10.5, 11.5, 30, 31],
+  // the nav sits on the bright valley sky, then the dark stone passage and shaded sanctuary, then the hazy shared garden
   lightScenes: [
-    [0.7, 4.8],
-    [15.8, Infinity],
+    [0.7, 4.4],
+    [19.4, Infinity], // from just before "their worlds began to meet", so no caption changes ink mid-line
   ],
   // hold the final composition so it can be read and the links reached
   tail: 3,
   fx: {
     // daylight throughout: between the homepage's deep, contrasty grade and the warm light one, for depth without crushing
     grade: [[0, 0.45]],
-    // a focus breath over the join between the two takes, so it reads as the lens settling, not a dissolve
-    cuts: [[15.12, 15.36, 15.6]],
-    // sunbeams through the shared clearing as the camera pulls back, with dust drifting in them
+    // sunbeams through the arch into the shared clearing as the camera sinks to the roots, with dust drifting in them
     rays: {
       keys: [
-        [21.7, [0.78, -0.12, 0, 0.42]],
-        [22.9, [0.78, -0.12, 0.6, 0.42]],
+        [29.5, [0.5, -0.12, 0, 0.35]],
+        [31.5, [0.5, -0.12, 0.55, 0.35]],
       ],
       threshold: 0.72,
       tint: [1, 0.92, 0.78],

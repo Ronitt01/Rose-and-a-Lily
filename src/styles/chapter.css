@@ -274,9 +274,9 @@ a.next:focus-visible .next__arrow {
   background: radial-gradient(closest-side, var(--scrim) 55%, transparent);
 }
 
-/* ---------- Chapter 03: a 25.3s film + 3s held on its last frame, plus the pinned screen ---------- */
+/* ---------- Chapter 03: a 35s film + 3s held on its last frame, plus the pinned screen ---------- */
 .story--chapter-03 {
-  height: calc(29.35 * 100svh);
+  height: calc(39.05 * 100svh);
 }
 
 @media (min-width: 48rem) {
@@ -289,6 +289,31 @@ a.next:focus-visible .next__arrow {
     text-align: center;
   }
 
+  /* the closing words stand to the right of the rose, so both flowers and their roots stay in view */
+  .ending--right {
+    top: 31svh;
+    left: auto;
+    right: var(--gutter);
+    width: min(23rem, 25vw);
+    translate: 0 0;
+    text-align: left;
+  }
+
+  .ending--right .ending__statement {
+    font-size: clamp(1.5rem, 0.8rem + 1.45vw, 2.375rem);
+  }
+
+  .ending--right .eyebrow {
+    flex-direction: row;
+    gap: var(--s-4);
+  }
+
+  .ending--right .ending__nav {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+  }
+
   /* the closing words sit in the soil band, under the rose and lily, so both stay in view */
   .ending--low {
     top: auto;
@@ -296,6 +321,15 @@ a.next:focus-visible .next__arrow {
     width: min(46rem, 86vw);
     translate: -50% 0;
   }
+}
+
+.ending--right .chapter__inner::before {
+  inset: -14% -16%;
+  background: radial-gradient(closest-side, var(--scrim) 55%, transparent);
+}
+
+.ending--right .ending__tease {
+  margin-top: var(--s-4);
 }
 
 .ending--low .chapter__inner::before {
@@ -321,5 +355,17 @@ a.next:focus-visible .next__arrow {
   .moment--shade .chapter__inner::before {
     display: block;
     inset: -40% -20%;
+  }
+
+  /* Chapter 03's shared garden is bright from edge to edge: on phones its captions take the dark ink of the
+     pearl shade beneath them, instead of carrying their own dark shade */
+  html[data-scene='light'] .story--chapter-03 .moment[data-tone='dark']:not(.ending) {
+    --ink: var(--tone-light-ink);
+    --ink-soft: var(--tone-light-soft);
+    --accent: var(--tone-light-accent);
+  }
+
+  html[data-scene='light'] .story--chapter-03 .moment--shade:not(.ending) .chapter__inner::before {
+    display: none;
   }
 }
