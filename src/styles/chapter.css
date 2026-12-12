@@ -369,3 +369,74 @@ a.next:focus-visible .next__arrow {
     display: none;
   }
 }
+
+/* ---------- Chapter 04: a 22s film + 4s held on its last frame, at 1.25 screens a second (its take is short
+   and slow-burning, so each line gets more room), plus the pinned screen ---------- */
+.story--chapter-04 {
+  height: calc(26 * 1.25 * 100svh + 1.05 * 100svh);
+}
+
+/* the climax: the first line set quieter, so the second, the one the chapter ends on, carries it */
+.ending__lead {
+  display: block;
+  margin-bottom: var(--s-3);
+  font-size: 0.66em;
+  color: var(--ink-soft);
+}
+
+.ending__close {
+  display: block;
+}
+
+/* the climax in burgundy type, in the sunlit haze above both flowers, so neither is covered */
+.chapter.ending--sky {
+  --scrim: var(--tone-light-scrim);
+  --accent: var(--tone-light-accent);
+}
+
+.ending--sky .ending__tease,
+.ending--sky .next__note {
+  color: var(--accent);
+}
+
+.ending--sky .ending__tease {
+  max-width: none;
+  margin: var(--s-6) auto 0;
+}
+
+@media (min-width: 48rem) {
+  .ending--sky {
+    top: 9svh;
+    width: min(50rem, 72vw);
+    translate: -50% 0;
+  }
+
+  .ending--sky .eyebrow {
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--s-4);
+  }
+
+  .ending--sky .ending__nav {
+    margin-top: var(--s-2);
+    gap: var(--s-3) var(--s-12);
+  }
+
+  .ending--sky .chapter__inner::before {
+    inset: -22% -14%;
+    background: radial-gradient(closest-side, var(--scrim) 40%, transparent);
+  }
+}
+
+@media (max-width: 47.9375rem) {
+  /* like Chapter 03's shared garden: over the bright breeze and garden, phone captions take the pearl shade's dark ink */
+  html[data-scene='light'] .story--chapter-04 .moment[data-tone='dark']:not(.ending) {
+    --ink: var(--tone-light-ink);
+    --ink-soft: var(--tone-light-soft);
+    --accent: var(--tone-light-accent);
+  }
+
+  html[data-scene='light'] .story--chapter-04 .moment--shade:not(.ending) .chapter__inner::before {
+    display: none;
+  }
+}

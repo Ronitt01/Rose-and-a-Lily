@@ -58,19 +58,27 @@ function addChapter(tl: gsap.core.Timeline, { el, in: tIn, out }: Chapter, reduc
 
   const rule = el.querySelector('.eyebrow__rule');
   const label = el.querySelector('.eyebrow__text');
-  const body = el.querySelector('.chapter__body');
-  const { chars } = splitChars(el.querySelector('.chapter__title')!);
+  const body = el.querySelector<HTMLElement>('.chapter__body');
+  const title = el.querySelector('.chapter__title')!;
+  const { chars } = splitChars(title);
   const drift = () => window.innerHeight * 0.035;
   // a staggered fromTo only pre-renders its first target, so hide every character up front
   gsap.set(chars, { yPercent: 118, rotate: 5 });
+  // parts marked data-at (film seconds) arrive on their own beat: a later title line rises, anything else fades up
+  const beat = (c: Element) => c.closest('[data-at]');
+  for (const part of el.querySelectorAll<HTMLElement>('[data-at]')) {
+    const at = Number(part.dataset.at);
+    if (title.contains(part)) tl.to(chars.filter((c) => beat(c) === part), { yPercent: 0, rotate: 0, duration: 0.4, ease: 'power3.out', stagger: 0.009 }, at);
+    else tl.fromTo(part, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.38, ease: 'power2.out' }, at);
+  }
 
   // the eyebrow label and body copy are optional; a moment can be a single line
   if (rule && label) {
     tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: 'power2.out' }, tIn)
       .fromTo(label, { autoAlpha: 0, x: -10 }, { autoAlpha: 1, x: 0, duration: 0.35, ease: 'power2.out' }, tIn + 0.06);
   }
-  tl.to(chars, { yPercent: 0, rotate: 0, duration: 0.4, ease: 'power3.out', stagger: 0.009 }, tIn + 0.12);
-  if (body) tl.fromTo(body, { autoAlpha: 0, y: 14, filter: 'blur(6px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.38, ease: 'power2.out' }, tIn + 0.38);
+  tl.to(chars.filter((c) => !beat(c)), { yPercent: 0, rotate: 0, duration: 0.4, ease: 'power3.out', stagger: 0.009 }, tIn + 0.12);
+  if (body && !body.dataset.at) tl.fromTo(body, { autoAlpha: 0, y: 14, filter: 'blur(6px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.38, ease: 'power2.out' }, tIn + 0.38);
   // slow parallax drift for the whole time the chapter is on screen
   tl.fromTo(el, { y: drift }, { y: () => -drift(), duration: tOut - tIn }, tIn);
   if (out !== null) tl.to(inner, { autoAlpha: 0, y: -12, filter: 'blur(8px)', duration: 0.38, ease: 'power1.in' }, tOut - 0.38);
