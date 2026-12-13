@@ -357,15 +357,15 @@ a.next:focus-visible .next__arrow {
     inset: -40% -20%;
   }
 
-  /* Chapter 03's shared garden is bright from edge to edge: on phones its captions take the dark ink of the
+  /* Chapter 03's shared garden and the bright frames of Chapters 04–05 are bright from edge to edge: on phones its captions take the dark ink of the
      pearl shade beneath them, instead of carrying their own dark shade */
-  html[data-scene='light'] .story--chapter-03 .moment[data-tone='dark']:not(.ending) {
+  html[data-scene='light'] :is(.story--chapter-03, .story--chapter-04, .story--chapter-05) .moment[data-tone='dark']:not(.ending) {
     --ink: var(--tone-light-ink);
     --ink-soft: var(--tone-light-soft);
     --accent: var(--tone-light-accent);
   }
 
-  html[data-scene='light'] .story--chapter-03 .moment--shade:not(.ending) .chapter__inner::before {
+  html[data-scene='light'] :is(.story--chapter-03, .story--chapter-04) .moment--shade:not(.ending) .chapter__inner::before {
     display: none;
   }
 }
@@ -428,15 +428,89 @@ a.next:focus-visible .next__arrow {
   }
 }
 
-@media (max-width: 47.9375rem) {
-  /* like Chapter 03's shared garden: over the bright breeze and garden, phone captions take the pearl shade's dark ink */
-  html[data-scene='light'] .story--chapter-04 .moment[data-tone='dark']:not(.ending) {
-    --ink: var(--tone-light-ink);
-    --ink-soft: var(--tone-light-soft);
-    --accent: var(--tone-light-accent);
+/* ---------- Chapter 05: a 16.25s film + 6s held on its last frame, at 1.5 screens a second (the joined take is
+   brisk and every line needs room), plus the pinned screen ---------- */
+.story--chapter-05 {
+  height: calc(22.25 * 1.5 * 100svh + 1.05 * 100svh);
+}
+
+/* lines of one title that arrive on their own beats */
+.chapter__line {
+  display: block;
+}
+
+/* the iris's own colour, only on the lines that belong to it */
+.moment--iris {
+  --accent: var(--c-lavender);
+}
+
+.moment--iris .chapter__title em {
+  color: var(--c-lavender);
+}
+
+@media (min-width: 48rem) {
+  /* one line in the misty light above the flowers, in burgundy ink */
+  .moment--sky {
+    top: 8svh;
+    left: 50%;
+    width: min(72rem, 86vw);
+    translate: -50% 0;
+    text-align: center;
   }
 
-  html[data-scene='light'] .story--chapter-04 .moment--shade:not(.ending) .chapter__inner::before {
-    display: none;
+  .moment--sky .chapter__inner::before {
+    inset: -60% -6%;
+    background: radial-gradient(closest-side, rgba(245, 240, 232, 0.34), transparent);
+  }
+
+  /* low lines that run long: wider, so they stay on the leaves beneath the flowers */
+  .moment--wide {
+    bottom: 5svh;
+    width: min(44rem, 50vw);
+  }
+
+  /* the closing words on the dark leaves beneath the rose, so the lily and the iris stay clear */
+  .ending--low-left {
+    top: auto;
+    bottom: calc(5svh + env(safe-area-inset-bottom));
+    left: var(--gutter);
+    width: min(46rem, 52vw);
+    translate: 0 0;
+    text-align: left;
+  }
+
+  .ending--low-left .eyebrow {
+    flex-direction: row;
+    gap: var(--s-4);
+  }
+
+  .ending--low-left .ending__statement {
+    font-size: clamp(1.5rem, 0.8rem + 1.45vw, 2.375rem);
+  }
+
+  .ending--low-left .ending__tease {
+    max-width: none;
+    margin-top: var(--s-4);
+  }
+
+  .ending--low-left .ending__nav {
+    justify-content: flex-start;
+    gap: var(--s-2) var(--s-8);
+    margin-top: var(--s-4);
+  }
+
+  .ending--low-left .chapter__inner::before {
+    inset: -18% -12%;
+    background: radial-gradient(closest-side, var(--scrim) 55%, transparent);
+  }
+}
+
+@media (max-width: 47.9375rem) {
+  /* phones set every line low, over the dark bottom shade: the misty-light lines take the ivory ink there */
+  .chapter.moment--sky {
+    --ink: var(--tone-dark-ink);
+    --ink-soft: var(--tone-dark-soft);
+    --accent: var(--tone-dark-accent);
+    --scrim: var(--tone-dark-scrim);
   }
 }
